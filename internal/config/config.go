@@ -398,6 +398,7 @@ func LoadConfig(path string) (*Config, error) {
 		return nil, fmt.Errorf("invalid configuration: models.asr.vad_threshold must be greater than 0 and at most 1")
 	}
 
+	cfg.Models.expandModelPaths()
 	cfg.Hotkey.Normalize()
 	cfg.Appearance.Normalize()
 	cfg.Workflow.Normalize()

@@ -34,6 +34,9 @@ func SaveModelPath(cfg *Config, role ModelRole, path string) error {
 		return fmt.Errorf("read configuration: %w", err)
 	}
 	key := "models." + string(role) + ".path"
+	if IsHomeRelative(savedModelPath(data, role)) {
+		path = ContractHome(path)
+	}
 	updated, err := SetNestedValue(string(data), key, YAMLPathLiteral(path))
 	if err != nil {
 		return fmt.Errorf("set %s: %w", key, err)
@@ -46,4 +49,19 @@ func SaveModelPath(cfg *Config, role ModelRole, path string) error {
 		return fmt.Errorf("write config atomically: %w", err)
 	}
 	return nil
+}
+
+// savedModelPath returns the model path for role exactly as written in the
+// config text, before home expansion, so a save can keep the user's "~/" form
+// rather than replacing it with this machine's absolute home directory.
+func savedModelPath(data []byte, role ModelRole) string {
+	var paths struct {
+		Models map[ModelRole]struct {
+			Path string `yaml:"path"`
+		} `yaml:"models"`
+	}
+	if yaml.Unmarshal(data, &paths) != nil {
+		return ""
+	}
+	return paths.Models[role].Path
 }

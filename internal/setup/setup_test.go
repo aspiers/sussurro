@@ -113,3 +113,25 @@ func TestDefaultConfigTemplateWithWindowsPaths(t *testing.T) {
 		t.Errorf("hotkey.edit = %q, want empty", got)
 	}
 }
+
+func TestConfiguredModelPathsExpandHome(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home) // os.UserHomeDir reads this on Windows
+	configPath := filepath.Join(t.TempDir(), "config.yaml")
+	body := "models:\n  asr:\n    vad_path: '~/models/silero.bin'\n  llm:\n    path: ~/models/llm.gguf\n"
+	if err := os.WriteFile(configPath, []byte(body), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if got, want := configuredVADPath(configPath, "/default/silero.bin"), filepath.Join(home, "models", "silero.bin"); got != want {
+		t.Errorf("configuredVADPath() = %q, want %q", got, want)
+	}
+	if got, want := configuredLLMPath(configPath, "/default/llm.gguf"), filepath.Join(home, "models", "llm.gguf"); got != want {
+		t.Errorf("configuredLLMPath() = %q, want %q", got, want)
+	}
+
+	t.Setenv("SUSSURRO_MODELS_ASR_VAD_PATH", "~/env/silero.bin")
+	if got, want := configuredVADPath(configPath, "/default/silero.bin"), filepath.Join(home, "env", "silero.bin"); got != want {
+		t.Errorf("configuredVADPath() = %q, want expanded environment override %q", got, want)
+	}
+}

@@ -152,12 +152,12 @@ func configuredLLMPath(configFile, fallback string) string {
 	if yaml.Unmarshal(data, &paths) != nil || paths.Models.LLM.Path == "" {
 		return fallback
 	}
-	return paths.Models.LLM.Path
+	return config.ExpandHome(paths.Models.LLM.Path)
 }
 
 func configuredVADPath(configFile, fallback string) string {
 	if path := os.Getenv("SUSSURRO_MODELS_ASR_VAD_PATH"); path != "" {
-		return path
+		return config.ExpandHome(path)
 	}
 	data, err := os.ReadFile(configFile)
 	if err != nil {
@@ -173,7 +173,7 @@ func configuredVADPath(configFile, fallback string) string {
 	if yaml.Unmarshal(data, &paths) != nil || paths.Models.ASR.VADPath == "" {
 		return fallback
 	}
-	return paths.Models.ASR.VADPath
+	return config.ExpandHome(paths.Models.ASR.VADPath)
 }
 
 // EnsureSetup checks for the necessary configuration and models,
@@ -473,7 +473,7 @@ func SwitchWhisperModel() error {
 	} else {
 		oldPath = smallPath
 	}
-	updatedConfig := strings.ReplaceAll(configStr, oldPath, targetPath)
+	updatedConfig := config.ReplacePathInYAML(configStr, oldPath, targetPath)
 
 	if err := os.WriteFile(configFile, []byte(updatedConfig), 0644); err != nil {
 		return fmt.Errorf("failed to update config file: %w", err)

@@ -4,6 +4,14 @@ All notable changes to Sussurro will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- **Home-relative model paths.** `models.asr.path`, `models.asr.vad_path` and
+  `models.llm.path` (and their `SUSSURRO_MODELS_*` environment overrides) may
+  start with `~/`, which expands to the home directory, so one config can be
+  shared between Linux and macOS. First-run setup downloads missing models to
+  the expanded location, and choosing a model in Settings or with
+  `--whisper` keeps the `~/` form.
+
 ## [2.6] - 2026-09-12
 
 Covers everything since 2.3, including the changes that shipped as 2.4 and 2.5,

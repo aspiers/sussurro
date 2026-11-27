@@ -29,8 +29,18 @@ func YAMLPathLiteral(p string) string {
 // ReplacePathInYAML swaps oldPath for newPath in raw config text. It covers
 // both the verbatim form written by older versions (and by every non-Windows
 // install, where the path needs no escaping) and the single-quoted form with
-// doubled apostrophes.
+// doubled apostrophes. Where oldPath is inside the home directory, a
+// home-relative ("~/...") spelling of it is replaced by the same spelling of
+// newPath.
 func ReplacePathInYAML(content, oldPath, newPath string) string {
+	content = replacePathSpellings(content, oldPath, newPath)
+	if short := ContractHome(oldPath); short != oldPath {
+		content = replacePathSpellings(content, short, ContractHome(newPath))
+	}
+	return content
+}
+
+func replacePathSpellings(content, oldPath, newPath string) string {
 	if esc := escapeApostrophes(oldPath); esc != oldPath {
 		content = strings.ReplaceAll(content, esc, escapeApostrophes(newPath))
 	}

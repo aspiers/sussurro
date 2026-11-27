@@ -117,10 +117,15 @@ models:
     threads: 4
 ```
 
-Use absolute paths for model files. The first run setup writes a config file
-with absolute paths based on your home directory. Linux builds use Vulkan for
-both Whisper and cleanup; the cleanup model runs in the sibling
-`sussurro-llm-helper` process because the models vendor incompatible GGML
+Use absolute paths for model files, or start them with `~/` to make them
+relative to your home directory, so one config file works on machines whose
+home directories differ (for example `/home/you` on Linux and `/Users/you` on
+macOS). The first run setup writes a config file with absolute paths based on
+your home directory. Choosing a different model in Settings or with
+`--whisper` keeps a `~/` path in that form.
+
+Linux builds use Vulkan for both Whisper and cleanup; the cleanup model runs
+in the sibling `sussurro-llm-helper` process because the models vendor incompatible GGML
 runtimes. macOS builds use Metal, and CPU-only builds safely ignore the offload
 request. A 4096-token context bounds cleanup memory use while covering
 Sussurro's prompts; increase it only for unusually long direct model operations.
